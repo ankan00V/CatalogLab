@@ -1,0 +1,60 @@
+// =============================================================
+// KPI Card 3 — Countries
+// =============================================================
+// REFERENCE SNIPPET — extracted from kpi-cards-combined.dax for
+// readability. NOT a standalone measure used in the .pbix.
+//
+// What this card shows:
+//   • A globe-icon SVG in the top-left
+//   • The number of distinct countries (122)
+//   • A bottom list of the top 3 producing countries with
+//     distinct-title counts.
+//
+// The top-3 list is currently hard-coded because the dataset is
+// a frozen Kaggle snapshot. To make it dynamic against a live
+// model, replace the static <div> block with CONCATENATEX over
+// TOPN(3, …) on the bridge:
+//
+//   VAR TopCountries =
+//       TOPN (
+//           3,
+//           SUMMARIZE (
+//               title_country,
+//               title_country[country],
+//               "n", DISTINCTCOUNT ( title_country[show_id] )
+//           ),
+//           [n], DESC
+//       )
+//   VAR TopHTML =
+//       CONCATENATEX (
+//           TopCountries,
+//           "<div><span class='name'>" & title_country[country]
+//           & "</span><span class='count'>"
+//           & FORMAT([n], "#,##0", "en-US") & "</span></div>",
+//           ""
+//       )
+// =============================================================
+
+VAR Countries = [Countries Covered]
+RETURN
+"<article class='card'>"
+&   "<div class='top'>"
+&     "<svg class='icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'>"
+&       "<circle cx='12' cy='12' r='9.5'/>"
+&       "<path d='M2.5 12 L21.5 12'/>"
+&       "<path d='M12 2.5 C 7 7, 7 17, 12 21.5'/>"
+&       "<path d='M12 2.5 C 17 7, 17 17, 12 21.5'/>"
+&     "</svg>"
+&   "</div>"
+&   "<div class='mid'>"
+&     "<div class='kpi-number'>" & Countries & "</div>"
+&     "<div class='kpi-label'>Countries</div>"
+&   "</div>"
+&   "<div class='bot'>"
+&     "<div class='kpi-sub'>"
+&       "<div><span class='name'>United States</span><span class='count'>3,690</span></div>"
+&       "<div><span class='name'>India</span><span class='count'>1,046</span></div>"
+&       "<div><span class='name'>United Kingdom</span><span class='count'>806</span></div>"
+&     "</div>"
+&   "</div>"
+& "</article>"

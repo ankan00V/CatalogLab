@@ -1,0 +1,166 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "description": "Beeswarm: each dot is one Netflix title. X = release year, Y = audience band (Kids / Teens / Adults). Force simulation packs dots to avoid overlap, revealing density and outliers — things Power BI native scatter cannot do.",
+  "padding": {"top": 28, "right": 24, "bottom": 48, "left": 90},
+  "background": null,
+  "autosize": {"type": "fit", "contains": "padding", "resize": true},
+  "signals": [
+    {"name": "width", "update": "containerSize()[0]", "on": [{"events": {"source": "window", "type": "resize"}, "update": "containerSize()[0]"}]},
+    {"name": "height", "update": "containerSize()[1]", "on": [{"events": {"source": "window", "type": "resize"}, "update": "containerSize()[1]"}]}
+  ],
+
+  "data": [
+    {
+      "name": "dataset",
+      "transform": [
+        {"type": "filter", "expr": "datum.release_year >= 1945 && indexof(['Kids', 'Teens', 'Adults'], datum.audience) >= 0"},
+        {"type": "formula", "as": "xf", "expr": "scale('x', datum.release_year)"},
+        {"type": "formula", "as": "yf", "expr": "scale('y', datum.audience) + bandwidth('y') / 2"},
+        {
+          "type": "force",
+          "iterations": 90,
+          "static": true,
+          "forces": [
+            {"force": "x", "x": "xf", "strength": 0.9},
+            {"force": "y", "y": "yf", "strength": 0.35},
+            {"force": "collide", "radius": 2.6, "strength": 0.9}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "audience_summary",
+      "source": "dataset",
+      "transform": [
+        {"type": "aggregate", "groupby": ["audience"], "fields": ["type"], "ops": ["count"], "as": ["n"]}
+      ]
+    }
+  ],
+
+  "scales": [
+    {
+      "name": "x",
+      "type": "linear",
+      "domain": [1945, 2022],
+      "range": "width",
+      "zero": false,
+      "nice": false,
+      "clamp": true
+    },
+    {
+      "name": "y",
+      "type": "band",
+      "domain": ["Kids", "Teens", "Adults"],
+      "range": "height",
+      "padding": 0.25
+    },
+    {
+      "name": "color",
+      "type": "ordinal",
+      "domain": ["Movie", "TV Show"],
+      "range": ["#E50914", "#7DD3FC"]
+    },
+    {
+      "name": "shape",
+      "type": "ordinal",
+      "domain": ["Movie", "TV Show"],
+      "range": ["circle", "triangle-up"]
+    }
+  ],
+
+  "axes": [
+    {
+      "orient": "bottom",
+      "scale": "x",
+      "format": "d",
+      "tickCount": 8,
+      "domain": false,
+      "ticks": false,
+      "labelColor": "#A1A1AA",
+      "labelFontSize": 15,
+      "labelFont": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+      "labelPadding": 10,
+      "title": "Release year",
+      "titleColor": "#52525B",
+      "titleFontSize": 15,
+      "titleFontWeight": 500,
+      "titlePadding": 22,
+      "grid": true,
+      "gridColor": "rgba(255,255,255,0.04)"
+    },
+    {
+      "orient": "left",
+      "scale": "y",
+      "domain": false,
+      "ticks": false,
+      "labelColor": "#F5F5F7",
+      "labelFontSize": 17,
+      "labelFontWeight": 500,
+      "labelFont": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+      "labelPadding": 16,
+      "title": null
+    }
+  ],
+
+  "legends": [
+    {
+      "fill": "color",
+      "shape": "shape",
+      "orient": "top-right",
+      "direction": "horizontal",
+      "offset": 0,
+      "title": null,
+      "labelColor": "#A1A1AA",
+      "labelFontSize": 15,
+      "symbolSize": 140,
+      "symbolStrokeWidth": 0
+    }
+  ],
+
+  "marks": [
+    {
+      "type": "symbol",
+      "from": {"data": "dataset"},
+      "encode": {
+        "enter": {
+          "fill": {"scale": "color", "field": "type"},
+          "shape": {"scale": "shape", "field": "type"},
+          "fillOpacity": {"value": 0.72},
+          "stroke": {"value": "#0B0B0F"},
+          "strokeWidth": {"value": 0.5},
+          "size": {"value": 18},
+          "tooltip": {
+            "signal": "{'Title': datum.title, 'Year': datum.release_year, 'Audience': datum.audience, 'Type': datum.type}"
+          }
+        },
+        "update": {
+          "x": {"field": "x"},
+          "y": {"field": "y"},
+          "fillOpacity": {"value": 0.72}
+        },
+        "hover": {
+          "fillOpacity": {"value": 1},
+          "stroke": {"value": "#F5F5F7"},
+          "strokeWidth": {"value": 1.5}
+        }
+      }
+    },
+
+    {
+      "type": "text",
+      "from": {"data": "audience_summary"},
+      "encode": {
+        "enter": {
+          "x": {"value": -16},
+          "y": {"scale": "y", "field": "audience", "band": 0.5, "offset": 22},
+          "text": {"signal": "datum.n + ' titles'"},
+          "fill": {"value": "#52525B"},
+          "fontSize": {"value": 14},
+          "fontFamily": {"value": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"},
+          "align": {"value": "right"},
+          "baseline": {"value": "middle"}
+        }
+      }
+    }
+  ]
+}

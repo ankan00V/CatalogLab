@@ -1,0 +1,38 @@
+// =============================================================
+// Scalar measures — supporting metrics for the HTML KPI cards
+// =============================================================
+// All five live on the `titles` fact table. Dims/bridges filter,
+// they never aggregate. Sanity numbers (no slicers applied) noted
+// inline so the model can be verified after a fresh load.
+// =============================================================
+
+
+Total Titles = DISTINCTCOUNT(titles[show_id])
+// Expected with no filter: 8,807
+
+
+Movies Count =
+CALCULATE (
+    DISTINCTCOUNT ( titles[show_id] ),
+    titles[type] = "Movie"
+)
+// Expected: 6,131
+
+
+TV Shows Count =
+CALCULATE (
+    DISTINCTCOUNT ( titles[show_id] ),
+    titles[type] = "TV Show"
+)
+// Expected: 2,676
+
+
+Countries Covered = DISTINCTCOUNT ( title_country[country] )
+// Lives logically on `title_country` (the bridge); kept declared on
+// `titles` for measure-organisation consistency. No CROSSFILTER needed
+// because we count distinct values inside the bridge itself.
+// Expected: 122
+
+
+Genres Unique = DISTINCTCOUNT ( title_genre[genre] )
+// Expected: 42

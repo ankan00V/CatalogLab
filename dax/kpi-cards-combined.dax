@@ -1,0 +1,107 @@
+// =============================================================
+// KPI cards (combined) — `Hero Cards HTML` measure
+// =============================================================
+// Single measure that returns the HTML string for the four-card
+// KPI row at the top of the dashboard. The reason it lives in one
+// measure instead of four:
+//
+//   • The HTML Content visual takes ONE field/measure as input.
+//     Splitting into four separate cards would require four
+//     instances of the visual stacked side-by-side, each with
+//     its own background, border, and DOM cost.
+//   • Keeping them as one HTML <div class="kpi-row">…</div>
+//     means the row layout is governed by a single flex
+//     container — they always align perfectly horizontally.
+//   • CSS Grid with `grid-template-rows: auto 1fr auto` ensures
+//     the big numbers in all four cards sit at the same vertical
+//     position even though only cards 3 & 4 carry the bottom
+//     "top 3" lists.
+//
+// For readers who want the per-card structure in isolation, the
+// four reference snippets are extracted to:
+//   - kpi-card-total-titles.dax
+//   - kpi-card-content-mix.dax
+//   - kpi-card-countries.dax
+//   - kpi-card-genres.dax
+//
+// Those are documentation artefacts, NOT measures used in the
+// .pbix. The .pbix consumes only this combined measure.
+// =============================================================
+
+Hero Cards HTML =
+VAR TotalTitles = [Total Titles]
+VAR Movies      = [Movies Count]
+VAR TVs         = [TV Shows Count]
+VAR MoviesPct   = ROUND ( DIVIDE ( Movies, TotalTitles ) * 100, 1 )
+VAR TVPct       = ROUND ( DIVIDE ( TVs,    TotalTitles ) * 100, 1 )
+VAR Countries   = [Countries Covered]
+VAR Genres      = [Genres Unique]
+VAR DashArray   = 2 * PI() * 38
+VAR MoviesArc   = ROUND ( MoviesPct / 100 * DashArray, 1 )
+RETURN
+"<!DOCTYPE html><html><head><style>"
+& ":root{--bg:#0B0B0F;--surface:#16161D;--surface-2:#1E1E28;--border:rgba(255,255,255,.06);--border-hi:rgba(255,255,255,.12);--text-hi:#F5F5F7;--text-md:#A1A1AA;--text-lo:#52525B;--accent:#E50914}"
+& "*{box-sizing:border-box}html,body{margin:0;padding:0;width:100%;height:100%;background:var(--bg);color:var(--text-hi);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}"
+& ".wrap{width:100%;height:100%;padding:12px;display:flex;align-items:stretch}"
+& ".kpi-row{display:flex;gap:14px;flex:1;min-width:0}"
+& ".card{flex:1;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px 20px;display:grid;grid-template-rows:auto 1fr auto;row-gap:14px;transition:border-color .18s,background-color .18s;overflow:hidden}"
+& ".card:hover{border-color:var(--border-hi);background:var(--surface-2)}"
+& ".top{display:flex;align-items:flex-start}"
+& ".icon{width:26px;height:26px;color:var(--accent);flex-shrink:0}"
+& ".mid{display:flex;flex-direction:column;justify-content:center;min-width:0;align-items:flex-start}"
+& ".bot{min-width:0}"
+& ".kpi-number{font-size:clamp(40px,4.4vw,62px);font-weight:200;line-height:1;letter-spacing:-.02em;color:var(--text-hi);font-variant-numeric:tabular-nums;margin:0}"
+& ".kpi-label{font-size:14px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--text-md);margin-top:12px}"
+& ".kpi-sub{font-size:14px;color:var(--text-md);line-height:1.6;min-width:0}"
+& ".kpi-sub>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
+& ".kpi-sub .name{color:var(--text-hi)}"
+& ".kpi-sub .count{font-variant-numeric:tabular-nums;color:var(--text-lo);margin-left:6px}"
+& ".split{display:flex;align-items:center;gap:16px;min-width:0}"
+& ".split>svg{flex-shrink:0}"
+& ".donut-track{stroke:var(--border-hi)}.donut-value{stroke:var(--accent)}"
+& ".split-legend{display:flex;flex-direction:column;gap:10px;min-width:0;flex:1}"
+& ".legend-row{display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums;min-width:0}"
+& ".swatch{width:10px;height:10px;border-radius:2px;display:inline-block;flex-shrink:0;transform:translateY(1px)}"
+& ".swatch.movie{background:var(--accent)}"
+& ".swatch.tv{background:var(--border-hi)}"
+& ".kind{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-md);flex-shrink:0}"
+& ".num{font-size:19px;color:var(--text-hi);font-weight:400}"
+& ".pct{font-size:13px;color:var(--text-lo)}"
+& "</style></head><body><div class='wrap'><div class='kpi-row'>"
+// ---- Card 1: Total Titles --------------------------------
+& "<article class='card'>"
+&   "<div class='top'><svg class='icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='9.5'/><path d='M10 8.5 L16 12 L10 15.5 Z' fill='currentColor' stroke='none'/></svg></div>"
+&   "<div class='mid'><div class='kpi-number'>" & FORMAT(TotalTitles, "#,##0", "en-US") & "</div><div class='kpi-label'>Total Titles</div></div>"
+&   "<div class='bot'></div>"
+& "</article>"
+// ---- Card 2: Content Mix (Movies vs TV donut) ------------
+& "<article class='card'>"
+&   "<div class='top'><svg class='icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><rect x='2.5' y='6.5' width='8' height='11' rx='1'/><rect x='13.5' y='8.5' width='8' height='7' rx='1'/><path d='M15.5 18 L19.5 18'/></svg></div>"
+&   "<div class='mid'>"
+&     "<div class='split'>"
+&       "<svg width='88' height='88' viewBox='0 0 88 88'>"
+&         "<circle class='donut-track' cx='44' cy='44' r='38' fill='none' stroke-width='9'/>"
+&         "<circle class='donut-value' cx='44' cy='44' r='38' fill='none' stroke-width='9' stroke-linecap='round' stroke-dasharray='" & FORMAT(MoviesArc, "0.0", "en-US") & " " & FORMAT(DashArray, "0.0", "en-US") & "' transform='rotate(-90 44 44)'/>"
+&       "</svg>"
+&       "<div class='split-legend'>"
+&         "<div class='legend-row'><span class='swatch movie'></span><span class='kind'>Movies</span><span class='num'>" & FORMAT(Movies, "#,##0", "en-US") & "</span><span class='pct'>" & FORMAT(MoviesPct, "0.0", "en-US") & "%</span></div>"
+&         "<div class='legend-row'><span class='swatch tv'></span><span class='kind'>TV</span><span class='num'>" & FORMAT(TVs, "#,##0", "en-US") & "</span><span class='pct'>" & FORMAT(TVPct, "0.0", "en-US") & "%</span></div>"
+&       "</div>"
+&     "</div>"
+&     "<div class='kpi-label'>Content Mix</div>"
+&   "</div>"
+&   "<div class='bot'></div>"
+& "</article>"
+// ---- Card 3: Countries (with hard-coded top 3) -----------
+& "<article class='card'>"
+&   "<div class='top'><svg class='icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><circle cx='12' cy='12' r='9.5'/><path d='M2.5 12 L21.5 12'/><path d='M12 2.5 C 7 7, 7 17, 12 21.5'/><path d='M12 2.5 C 17 7, 17 17, 12 21.5'/></svg></div>"
+&   "<div class='mid'><div class='kpi-number'>" & Countries & "</div><div class='kpi-label'>Countries</div></div>"
+&   "<div class='bot'><div class='kpi-sub'><div><span class='name'>United States</span><span class='count'>3,690</span></div><div><span class='name'>India</span><span class='count'>1,046</span></div><div><span class='name'>United Kingdom</span><span class='count'>806</span></div></div></div>"
+& "</article>"
+// ---- Card 4: Genres (with hard-coded top 3) --------------
+& "<article class='card'>"
+&   "<div class='top'><svg class='icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'><path d='M4 14 L12 6 L20 6 L20 14 L12 22 Z'/><circle cx='16.5' cy='9.5' r='1.2' fill='currentColor' stroke='none'/></svg></div>"
+&   "<div class='mid'><div class='kpi-number'>" & Genres & "</div><div class='kpi-label'>Genres</div></div>"
+&   "<div class='bot'><div class='kpi-sub'><div><span class='name'>International</span><span class='count'>4,269</span></div><div><span class='name'>Drama</span><span class='count'>3,395</span></div><div><span class='name'>Comedy</span><span class='count'>2,620</span></div></div></div>"
+& "</article>"
+& "</div></div></body></html>"

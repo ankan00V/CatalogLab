@@ -1,0 +1,41 @@
+// =============================================================
+// KPI Card 4 — Genres
+// =============================================================
+// REFERENCE SNIPPET — extracted from kpi-cards-combined.dax for
+// readability. NOT a standalone measure used in the .pbix.
+//
+// What this card shows:
+//   • A tag-stack icon SVG in the top-left
+//   • The number of distinct raw genres in the catalogue (42)
+//   • A bottom list of the top 3 macro-genres with distinct-
+//     title counts (computed once during the data prep step).
+//
+// Note on counts: the top-3 list shows MACRO genres (Drama,
+// International, Comedy), while the headline "42" is the
+// RAW genre count (Dramas, TV Dramas, International Movies, …).
+// This is intentional: the headline number quantifies catalogue
+// breadth, while the macro list summarises taste in a way the
+// reader can scan in one glance.
+// =============================================================
+
+VAR Genres = [Genres Unique]
+RETURN
+"<article class='card'>"
+&   "<div class='top'>"
+&     "<svg class='icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'>"
+&       "<path d='M4 14 L12 6 L20 6 L20 14 L12 22 Z'/>"
+&       "<circle cx='16.5' cy='9.5' r='1.2' fill='currentColor' stroke='none'/>"
+&     "</svg>"
+&   "</div>"
+&   "<div class='mid'>"
+&     "<div class='kpi-number'>" & Genres & "</div>"
+&     "<div class='kpi-label'>Genres</div>"
+&   "</div>"
+&   "<div class='bot'>"
+&     "<div class='kpi-sub'>"
+&       "<div><span class='name'>International</span><span class='count'>4,269</span></div>"
+&       "<div><span class='name'>Drama</span><span class='count'>3,395</span></div>"
+&       "<div><span class='name'>Comedy</span><span class='count'>2,620</span></div>"
+&     "</div>"
+&   "</div>"
+& "</article>"

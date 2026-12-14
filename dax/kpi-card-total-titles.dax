@@ -1,0 +1,35 @@
+// =============================================================
+// KPI Card 1 — Total Titles
+// =============================================================
+// REFERENCE SNIPPET — extracted from kpi-cards-combined.dax for
+// readability. NOT a standalone measure used in the .pbix.
+// The actual implementation lives inside the single
+// `Hero Cards HTML` measure.
+//
+// What this card shows:
+//   • A play-icon SVG in the top-left
+//   • The total title count in large light-weight type
+//   • A small caps label below
+//
+// Number formatting uses FORMAT(n, "#,##0", "en-US") to force
+// US locale (comma thousands separator) regardless of the model
+// or report locale. This avoids the bilingual-readability bug
+// where pt-BR locale renders 8,807 as "8.807" — visually
+// indistinguishable from "8.8" in English.
+// =============================================================
+
+VAR TotalTitles = [Total Titles]
+RETURN
+"<article class='card'>"
+&   "<div class='top'>"
+&     "<svg class='icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'>"
+&       "<circle cx='12' cy='12' r='9.5'/>"
+&       "<path d='M10 8.5 L16 12 L10 15.5 Z' fill='currentColor' stroke='none'/>"
+&     "</svg>"
+&   "</div>"
+&   "<div class='mid'>"
+&     "<div class='kpi-number'>" & FORMAT(TotalTitles, "#,##0", "en-US") & "</div>"
+&     "<div class='kpi-label'>Total Titles</div>"
+&   "</div>"
+&   "<div class='bot'></div>"
+& "</article>"

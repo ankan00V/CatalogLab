@@ -1,0 +1,58 @@
+// =============================================================
+// KPI Card 2 — Content Mix (Movies vs TV donut)
+// =============================================================
+// REFERENCE SNIPPET — extracted from kpi-cards-combined.dax for
+// readability. NOT a standalone measure used in the .pbix.
+//
+// What this card shows:
+//   • A split-icon (film + TV rectangles) in the top-left
+//   • An SVG donut: Movies arc in Netflix red, TV remainder in
+//     muted track colour. The arc length is computed in DAX:
+//       circumference = 2 * π * 38      → DashArray
+//       arc_length    = pct * circ      → MoviesArc
+//     Then `stroke-dasharray="MoviesArc DashArray"` paints just
+//     the filled portion. Pure CSS donuts in HTML Content visual,
+//     no chart library required.
+//   • Two legend rows: Movies count + %, TV count + %.
+//
+// Why DAX-driven: the same measure can re-render correctly when
+// future slicers filter `titles[type]` or `titles[release_year]`.
+// =============================================================
+
+VAR Movies     = [Movies Count]
+VAR TVs        = [TV Shows Count]
+VAR Total      = [Total Titles]
+VAR MoviesPct  = ROUND ( DIVIDE ( Movies, Total ) * 100, 1 )
+VAR TVPct      = ROUND ( DIVIDE ( TVs,    Total ) * 100, 1 )
+VAR DashArray  = 2 * PI() * 38
+VAR MoviesArc  = ROUND ( MoviesPct / 100 * DashArray, 1 )
+RETURN
+"<article class='card'>"
+&   "<div class='top'>"
+&     "<svg class='icon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'>"
+&       "<rect x='2.5' y='6.5' width='8' height='11' rx='1'/>"
+&       "<rect x='13.5' y='8.5' width='8' height='7' rx='1'/>"
+&       "<path d='M15.5 18 L19.5 18'/>"
+&     "</svg>"
+&   "</div>"
+&   "<div class='mid'>"
+&     "<div class='split'>"
+&       "<svg width='88' height='88' viewBox='0 0 88 88'>"
+&         "<circle class='donut-track' cx='44' cy='44' r='38' fill='none' stroke-width='9'/>"
+&         "<circle class='donut-value' cx='44' cy='44' r='38' fill='none' stroke-width='9' stroke-linecap='round'"
+&           " stroke-dasharray='" & FORMAT(MoviesArc, "0.0", "en-US") & " " & FORMAT(DashArray, "0.0", "en-US") & "'"
+&           " transform='rotate(-90 44 44)'/>"
+&       "</svg>"
+&       "<div class='split-legend'>"
+&         "<div class='legend-row'><span class='swatch movie'></span><span class='kind'>Movies</span>"
+&           "<span class='num'>" & FORMAT(Movies, "#,##0", "en-US") & "</span>"
+&           "<span class='pct'>" & FORMAT(MoviesPct, "0.0", "en-US") & "%</span></div>"
+&         "<div class='legend-row'><span class='swatch tv'></span><span class='kind'>TV</span>"
+&           "<span class='num'>" & FORMAT(TVs, "#,##0", "en-US") & "</span>"
+&           "<span class='pct'>" & FORMAT(TVPct, "0.0", "en-US") & "%</span></div>"
+&       "</div>"
+&     "</div>"
+&     "<div class='kpi-label'>Content Mix</div>"
+&   "</div>"
+&   "<div class='bot'></div>"
+& "</article>"

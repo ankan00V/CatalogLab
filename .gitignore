@@ -1,0 +1,33 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+
+# Power BI temp / lock files (the .pbix file itself IS versioned)
+~$*
+*.pbix.lock
+*.pbit
+.pbicache/
+
+# Misc agent / tooling state
+.claude/
+.freebuff/

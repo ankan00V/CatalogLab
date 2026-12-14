@@ -1,0 +1,51 @@
+// =============================================================
+// Sankey HTML — measure that loads the pre-rendered Sankey SVG
+// =============================================================
+// The Sankey diagram is NOT rendered live by Power BI. It is
+// pre-computed in Python (see python/03-build-aggregations.py),
+// emitted as a self-contained HTML+SVG document, and stored as
+// a static asset under html/country-genre-sankey.html.
+//
+// The asset is loaded into the model as a one-row utility table
+// via Power Query (Text.FromBinary + File.Contents). This
+// measure simply unwraps that single value so the HTML Content
+// visual can render it.
+//
+// Why a measure instead of binding the column directly?
+//   • Keeps all measures and visuals organised on the `titles`
+//     fact table.
+//   • Naming a measure "Sankey HTML" is more discoverable than
+//     dragging a column called `html` from a hidden helper table.
+//   • Lets us cleanly substitute the data source in the future
+//     (e.g. a different version of the SVG).
+//
+// Why SELECTEDVALUE() and not MAX()?
+//   MAX() on a string column truncates at 32,766 characters in
+//   DAX measures; the Sankey HTML is ~19KB so MAX() worked but
+//   the truncation bug bit us when we briefly emitted a 76KB
+//   version. SELECTEDVALUE() does not truncate.
+// =============================================================
+
+Sankey HTML = SELECTEDVALUE ( sankey_html_table[html] )
+
+
+// -------------------------------------------------------------
+// Required Power Query M for the helper table — paste into a
+// blank query in Transform Data, name the query
+// `sankey_html_table`, then load:
+// -------------------------------------------------------------
+//
+// let
+//     Source = Text.FromBinary(
+//         File.Contents(
+//             "C:\…\html\country-genre-sankey.html"
+//         ),
+//         TextEncoding.Utf8
+//     ),
+//     AsTable = #table({"html"}, {{Source}})
+// in
+//     AsTable
+//
+// Mark the table as Hidden in Model view (right-click → Hide
+// in report view) so it doesn't appear in the Data pane during
+// report editing.
